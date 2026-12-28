@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitcoin (r1–r193) · Dashboard Técnico y Seguridad Postcuántica</title>
+  <style>
+    :root {
+      --bg-void: #070a0f;
+      --bg-panel: #0e141d;
+      --bg-card: #131b26;
+      --bg-elevated: #192332;
+      --border-metal: #273549;
+      --border-glow: #38bdf8;
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-gold: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-violet: #a78bfa;
+      --metal-gradient: linear-gradient(135deg, #1b2636 0%, #0d131c 55%, #16202e 100%);
+      --gold-gradient: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      --cyan-gradient: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(245, 158, 11, 0.07), transparent 40%),
+        var(--bg-void);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: rgba(14, 20, 29, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-metal);
+      padding: 18px 28px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--metal-gradient);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.18), inset 0 1px 0 rgba(255,255,255,0.12);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 800;
+      color: var(--accent-gold);
+      font-size: 1.15rem;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-metal);
+      color: var(--text-secondary);
+    }
+
+    .pill strong { color: var(--accent-cyan); }
+
+    main {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      gap: 22px;
+    }
+
+    /* Inspector Panel */
+    .inspector-card {
+      background: var(--metal-gradient);
+      border: 1px solid var(--border-metal);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .inspector-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .inspector-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .input-row input {
+      flex: 1;
+      min-width: 260px;
+      background: #080c12;
+      border: 1px solid var(--border-metal);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #f8fafc;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-row input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.12s, filter 0.15s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--cyan-gradient);
+      color: #031525;
+    }
+
+    .btn-gold {
+      background: var(--gold-gradient);
+      color: #1f1300;
+    }
+
+    .presets {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .presets span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      background: rgba(19, 27, 38, 0.9);
+      border: 1px solid var(--border-metal);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Telemetry Output Grid */
+    .telemetry-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .metric-box {
+      background: rgba(8, 12, 18, 0.72);
+      border: 1px solid var(--border-metal);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      color: #f8fafc;
+      word-break: break-all;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .badge-ok { background: rgba(16, 185, 129, 0.16); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-warn { background: rgba(245, 158, 11, 0.16); color: var(--accent-gold); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-danger { background: rgba(244, 63, 94, 0.16); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.35); }
+    .badge-info { background: rgba(56, 189, 248, 0.16); color: var(--accent-cyan); border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    /* Sub-parts Breakdown */
+    .breakdown-box {
+      margin-top: 14px;
+      background: rgba(8, 12, 18, 0.85);
+      border: 1px solid var(--border-metal);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .breakdown-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .parts-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .part-item {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--bg-panel);
+      border-radius: 8px;
+      border-left: 3px solid var(--accent-cyan);
+      font-size: 0.82rem;
+    }
+
+    .part-item strong {
+      font-family: var(--mono);
+      color: #e2e8f0;
+      font-size: 0.78rem;
+    }
+
+    .part-item code {
+      font-family: var(--mono);
+      color: var(--accent-gold);
+      word-break: break-all;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid mmmvar(--border-metal);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-metal);
+      color: var(--text-secondary);
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--accent-cyan);
+      color: #f8fafc;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.15);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: grid; gap: 18px; }
+
+    /* Cards & Tables */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-metal);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .card h3 {
+      font-size: 0.95rem;
+      color: #f8fafc;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card p, .card li {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .card ul {
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .card code {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      background: rgba(2, 6, 23, 0.75);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--accent-cyan);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-metal);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--accent-cyan);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      background: rgba(8, 12, 18, 0.6);
+    }
+
+    td { color: var(--text-secondary); }
+    td strong { color: #f1f5f9; }
+
+    .flow-steps {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border-metal);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+
+    .step-num {
+      min-width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-cyan);
+      font-family: var(--mono);
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 0.76rem;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #080c12;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-metal);
+      margin-top: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 680px) {
+      .part-item { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">₿</div>
+      <div>
+        <h1>Auditoría Bitcoin (r1–r193) · Inspector Criptográfico y Postcuántico</h1>
+        <p>Código fuente temprano (v0.1–v0.3) · Consenso · Minería · Shor &amp; Shamir (SSS) · L1/L2 &amp; RWA</p>
+      </div>
+    </div>
+    <div class="status-pills">
+      <span class="pill">Curva: <strong>secp256k1</strong></span>
+      <span class="pill">Reajuste: <strong>2,016 bloques</strong></span>
+      <span class="pill">Halving: <strong>210,000 bloques</strong></span>
+      <span class="pill">Shor (2026): <strong>835–1,457 cúbits lógicos</strong></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- INSPECTOR PRINCIPAL -->
+    <section class="inspector-card">
+      <div class="inspector-header">
+        <h2>🔍 Inspector Universal de Entrada (Dirección Bitcoin · TXID · Hexadecimal)</h2>
+        <span id="detectedTypeBadge" class="badge badge-info">Esperando entrada</span>
+      </div>
+
+      <div class="input-row">
+        <input id="mainInput" type="text" placeholder="Ingresa una dirección Base58Check (1... / m...), un TXID (64 hex) o hexadecimal bruto (cabecera 80B, getwork 128B, pubkey 65B, CScript)..." />
+        <button class="btn btn-primary" onclick="analyzeInput()">Analizar Estructura</button>
+        <button class="btn btn-gold" onclick="clearInput()">Limpiar</button>
+      </div>
+
+      <div class="presets">
+        <span>Ejemplos rápidos:</span>
+        <button class="preset-btn" onclick="loadPreset('genesis_addr')">Dirección Génesis (Base58Check)</button>
+        <button class="preset-btn" onclick="loadPreset('testnet_addr')">Dirección TestNet (v111)</button>
+        <button class="preset-btn" onclick="loadPreset('genesis_txid')">TXID / Merkle Génesis (32B)</button>
+        <button class="preset-btn" onclick="loadPreset('pubkey_65')">Clave Pública secp256k1 (65B)</button>
+        <button class="preset-btn" onclick="loadPreset('block_80')">Cabecera Bloque Génesis (80B)</button>
+        <button class="preset-btn" onclick="loadPreset('script_p2pkh')">CScript P2PKH (Solver)</button>
+      </div>
+
+      <div class="telemetry-grid" id="telemetryGrid"></div>
+
+      <div class="breakdown-box" id="breakdownBox">
+        <div class="breakdown-title">Desglose por Partes y Sub-partes del Código Temprano</div>
+        <div class="parts-list" id="partsList"></div>
+      </div>
+    </section>
+
+    <!-- NAVEGACIÓN DE MÓDULOS -->
+    <nav class="tabs" id="tabNav">
+      <button class="tab-btn active" data-tab="tab-crypto">1. Primitivas C++ y Serialización</button>
+      <button class="tab-btn" data-tab="tab-consensus">2. Consenso, Dificultad y Reorganize()</button>
+      <button class="tab-btn" data-tab="tab-mining">3. Minería, getwork y blkindex.dat</button>
+      <button class="tab-btn" data-tab="tab-script">4. CScript, Wallet, Market y GUI</button>
+      <button class="tab-btn" data-tab="tab-quantum">5. Shor, Shamir (SSS), L1/L2 y Gobernanza</button>
+    </nav>
+
+    <!-- TAB 1: PRIMITIVAS Y SERIALIZACIÓN -->
+    <section class="tab-panel active" id="tab-crypto">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Primitivas Criptográficas en C++ <span class="badge badge-info">OpenSSL + Crypto++ 5.6.0</span></h3>
+          <ul>
+            <li><strong><code>CKey</code> (<code>key.h</code>):</strong> Instancia <code>EC_KEY_new_by_curve_name(NID_secp256k1)</code>. Tamaños documentados: <code>PRIVATE_KEY_SIZE = 279</code>, <code>PUBLIC_KEY_SIZE = 65</code>, <code>SIGNATURE_SIZE = 72</code>.</li>
+            <li><strong><code>CPrivKey</code>:</strong> <code>vector&lt;unsigned char, secure_allocator&lt;unsigned char&gt;&gt;</code> para resguardar claves privadas en RAM.</li>
+            <li><strong><code>Sign</code> / <code>Verify</code>:</strong> Invocan <code>ECDSA_sign</code> y <code>ECDSA_verify</code> sobre un <code>uint256</code>; exige retorno <code>1</code> para validar.</li>
+            <li><strong><code>Hash()</code> y <code>SerializeHash()</code>:</strong> Doble SHA-256 (<code>SHA256</code> encadenado) sobre rangos de memoria o flujos <code>CDataStream</code>.</li>
+            <li><strong><code>Hash160()</code>:</strong> <code>SHA256</code> seguido de <code>RIPEMD160</code> para generar identificadores compactos <code>uint160</code> de 20 bytes.</li>
+            <li><strong><code>CBigNum</code> (<code>bignum.h</code>):</strong> Hereda de <code>BIGNUM</code> de OpenSSL con RAII <code>CAutoBN_CTX</code> y borrado seguro <code>BN_clear_free</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Codificación <code>Base58Check</code> y Serialización Polimórfica <span class="badge badge-ok">r1–r189</span></h3>
+          <ul>
+            <li><strong><code>base58.h</code>:</strong> Elimina los 4 caracteres visualmente ambiguos (<code>0</code>, <code>O</code>, <code>I</code>, <code>l</code>) y signos de puntuación para facilitar selección y evitar fraudes visuales.</li>
+            <li><strong>Integridad Checksum:</strong> <code>EncodeBase58Check</code> antepone <code>ADDRESSVERSION</code> (<code>0</code> mainnet, <code>111</code> testnet) y añade los primeros 4 bytes del doble SHA-256 al final; <code>DecodeBase58Check</code> verifica con <code>memcmp</code>.</li>
+            <li><strong><code>serialize.h</code>:</strong> Macro <code>IMPLEMENT_SERIALIZE</code> + <code>READWRITE(obj)</code> unifica <code>GetSerializeSize</code>, <code>Serialize</code> y <code>Unserialize</code> bajo límite <code>MAX_SIZE = 0x02000000</code> (32 MB).</li>
+            <li><strong>Banderas de contexto (<code>nType</code>):</strong> <code>SER_NETWORK</code> (<code>1&lt;&lt;0</code>), <code>SER_DISK</code> (<code>1&lt;&lt;1</code>), <code>SER_GETHASH</code> (<code>1&lt;&lt;2</code>), <code>SER_SKIPSIG</code> (<code>1&lt;&lt;16</code>), <code>SER_BLOCKHEADERONLY</code> (<code>1&lt;&lt;17</code>).</li>
+            <li><strong><code>CompactSize</code>:</strong> Codifica longitudes en 1 byte (<code>&lt;253</code>), 3 bytes (<code>253</code>+2B), 5 bytes (<code>254</code>+4B) o 9 bytes (<code>255</code>+8B).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CONSENSO, DIFICULTAD Y REORGANIZE -->
+    <section class="tab-panel" id="tab-consensus">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Evolución de Dificultad y Ajuste de Bloques <span class="badge badge-warn">GetNextWorkRequired</span></h3>
+          <ul>
+            <li><strong>Constantes base:</strong> Ventana objetivo <code>nTargetTimespan = 14 días</code> (1,209,600 s) y espaciado <code>nTargetSpacing = 10 min</code> (600 s) → intervalo de <strong>2,016 bloques</strong>.</li>
+            <li><strong>Amortiguación 4×:</strong> <code>nActualTimespan</code> se acota entre <code>nTargetTimespan / 4</code> y <code>nTargetTimespan * 4</code> antes de recalcular <code>bnNew * nActualTimespan / nTargetTimespan</code>.</li>
+            <li><strong>Límite y TestNet (<code>r168</code>):</strong> <code>bnProofOfWorkLimit</code> pasa de constante (<code>~uint256(0) &gt;&gt; 32</code>) a variable mutable ajustada a <code>~uint256(0) &gt;&gt; 28</code> en <code>-testnet</code> (<code>nBits = 0x1d07fff8</code>).</li>
+            <li><strong>Validación anticipada (<code>r156</code>):</strong> <code>CheckBlock()</code> ejecuta <code>CheckProofOfWork()</code> justo tras <code>MAX_BLOCK_SIZE</code> y <code>AcceptBlock()</code> verifica <code>GetNextWorkRequired()</code> antes del <code>nTime</code>.</li>
+            <li><strong>Trabajo acumulado y Checkpoints (<code>r173</code>):</strong> <code>bnChainWork</code> suma <code>GetBlockWork()</code>; <code>AcceptBlock()</code> valida hashes fijos en alturas <code>11111</code>, <code>33333</code>, <code>68555</code>, <code>70567</code> y <code>74000</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Reorganización Atómica de Cadena: <code>Reorganize()</code> <span class="badge badge-danger">ACID Berkeley DB</span></h3>
+          <div class="flow-steps">
+            <div class="step"><div class="step-num">1</div><div><strong>Ancestro común (<code>pfork</code>):</strong> Retrocede <code>pfork = pindexBest</code> y <code>plonger = pindexNew</code> por <code>pprev</code> hasta igualar alturas y nodo común.</div></div>
+            <div class="step"><div class="step-num">2</div><div><strong>Vectores opuestos:</strong> Construye <code>vDisconnect</code> (punta antigua → <code>pfork</code>) y <code>vConnect</code> invertido (<code>pfork</code> → <code>pindexNew</code>).</div></div>
+            <div class="step"><div class="step-num">3</div><div><strong>Desconexión (<code>DisconnectBlock</code>):</strong> Revierte bloques de <code>vDisconnect</code>, limpia <code>hashNext</code> y guarda transacciones no-coinbase en <code>vResurrect</code>.</div></div>
+            <div class="step"><div class="step-num">4</div><div><strong>Conexión (<code>ConnectBlock</code>
